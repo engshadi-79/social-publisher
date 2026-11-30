@@ -1,8 +1,8 @@
 {
-  "id": "daily-2026-12-06",
+  "id": "daily-2026-12-07",
   "ok": true,
   "count": 1,
   "topic": "كل المواضيع",
   "method": "daily",
-  "message": "يومي 2026-12-06: وُلِّد 1 مسودة، وفشل 1. ريل الصباح: Gemini gemini-3.8-flash: HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read "
+  "message": "يومي 2026-12-07: وُلِّد 1 مسودة، وفشل 1. ريل الصباح: Gemini gemini-3.8-flash: gemini-3.8-flash (interactions) HTTP 503: gemini-3.8-flash is currently experiencing high deman"
 }
