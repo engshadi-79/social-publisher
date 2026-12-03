@@ -7782,3 +7782,51 @@
 
 
       #أتمتة_الأعمال #إدارة_الشركات #تطوير_الأعمال #تسهيل_العمليات'
+- id: 2026-12-04-morning
+  approved: false
+  publish_at: 2026-12-04 09:00
+  template: reel
+  topic: morning-greetings
+  image:
+    title: تشرق السماء برفق لتبث في روحك تجدداً صافياً
+    style: morning
+    seed: 38
+    scenes:
+    - title: تشرق السماء برفق لتبث في روحك تجدداً صافياً
+      seconds: 5
+      photo_query: sunrise nature
+      video_url: https://cdn.pixabay.com/video/2025/03/06/262916_large.mp4
+      thumb: https://cdn.pixabay.com/video/2025/03/06/262916_large.jpg
+    - title: خيوط الشمس بين الأغصان تمنح خاطرك سكينة عميقة
+      seconds: 5
+      photo_query: morning sunlight forest
+      video_url: https://cdn.pixabay.com/video/2024/07/07/219838_large.mp4
+      thumb: https://cdn.pixabay.com/video/2024/07/07/219838_large.jpg
+    - title: عسى أن تسري البهجة في أوقاتك كما يسري النور
+      seconds: 5.5
+      photo_query: sea waves sunrise
+      body: جمعة مباركة وصباح يفيض بالسلام
+      video_url: https://cdn.pixabay.com/video/2023/10/22/186070-876973719_large.mp4
+      thumb: https://cdn.pixabay.com/video/2023/10/22/186070-876973719_large.jpg
+  platforms:
+    facebook: 'صباح الجمعة الهادئ يفرش الدفء والسكينة في أرجاء المكان ☕✨
+
+
+      كيف تحب أن تبدأ أولى لحظات يومك المبارك؟
+
+
+      #صباح_الخير #صباحيات #تفاؤل #أمل #جمعة_مباركة'
+    instagram: 'إشراقة صباحية لطيفة تشبه هدوء فنجان القهوة 🌿☕
+
+
+      ما هي العبارة التي تهمس بها لنفسك مع بداية هذا اليوم؟
+
+
+      #صباح_الخير #صباحيات #تفاؤل #أمل #جمعة_مباركة #هدوء'
+    threads: 'صباح الخير والهدوء النفسي مع إشراقة يوم جديد ومميز ☕🌸
+
+
+      بماذا تبدأ صباحك ليكون يومك مفعماً بالطاقة؟
+
+
+      #صباح_الخير #صباحيات #تفاؤل #أمل #جمعة_مباركة'
