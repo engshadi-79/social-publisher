@@ -8724,7 +8724,7 @@
 
       #أتمتة_الأعمال #إدارة_المشاريع #خدمة_العملاء #ريادة_الأعمال'
 - id: 2026-12-13-morning
-  approved: false
+  approved: true
   publish_at: 2026-12-13 09:00
   template: reel
   topic: morning-greetings
