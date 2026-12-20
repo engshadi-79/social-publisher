@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-19T10:25+00:00",
-  "bad": 1,
+  "checked_at": "2026-12-20T10:31+00:00",
+  "bad": 2,
   "warn": 1,
   "items": [
     {
@@ -25,13 +25,13 @@
     },
     {
       "name": "لينكدإن — المهندس شادي",
-      "status": "ok",
-      "detail": "متصل: Eng.Shadi Abdullah"
+      "status": "bad",
+      "detail": "The token used in the request has expired"
     },
     {
       "name": "صلاحية توكن ثريدز",
       "status": "ok",
-      "detail": "ينتهي بعد 56 يوماً ويتجدد تلقائياً"
+      "detail": "ينتهي بعد 55 يوماً ويتجدد تلقائياً"
     },
     {
       "name": "صلاحية توكن لينكدإن",
