@@ -30,9 +30,10 @@ function watchUntilReady(btn, out, url) {
 }
 document.addEventListener("click", async (e) => {
   const b = e.target.closest('[data-act="watch"]'); if (!b) return;
-  const id = b.dataset.id, url = PAGES + "images/" + b.dataset.vname, out = b.closest(".post").querySelector(".actmsg");
+  const id = b.dataset.id, own = ((POSTS[id] || {}).image || {}).style === "upload" ? POSTS[id].image.video_url : "", url = own || PAGES + "images/" + b.dataset.vname, out = b.closest(".post").querySelector(".actmsg");
   say(out, "أتحقق من الفيديو…", true);
   if (await probeVideo(url)) { say(out, "", true); playInLb(url); return; }
+  if (own) { say(out, "تعذّر تشغيل الفيديو في هذا المتصفح (قد تكون صيغة آيفون HEVC). يُحوَّل تلقائياً وقت النشر. لمشاهدته الآن افتحه: " + own, false); return; }
   if (!confirm("لم يُبنَ فيديو هذا الريل بعد (أو تغيّر بعد التعديل). أبنيه الآن؟\nيستغرق 3 إلى 5 دقائق، وأُعلمك هنا عندما يجهز. والنشر يستعمل هذا الفيديو نفسه.")) { say(out, "", true); return; }
   try {
     await gh("actions/workflows/reel-preview.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { id } }) });

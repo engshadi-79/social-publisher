@@ -14,6 +14,7 @@ function serializePost(p) {
   if (im.photo_query) b += "    photo_query: " + q(im.photo_query) + "\n";
   if (im.style) b += "    style: " + q(im.style) + "\n";
   if (im.hue != null) b += "    hue: " + im.hue + "\n";
+  if (im.video_url) b += "    video_url: " + q(im.video_url) + "\n";
   if (im.character) b += "    character: " + JSON.stringify(im.character) + "\n";
   if (im.bg_from) b += "    bg_from: " + q(im.bg_from) + "\n";
   if (im.visual_prompt) b += "    visual_prompt: " + q(im.visual_prompt) + "\n";
@@ -86,7 +87,7 @@ function characterError(sc) {
 // ---------- نمط التصميم ولونه ----------
 const STYLES = {
   infographic: { cards: "بطاقات", bento: "بنتو", timeline: "خط زمني", bold: "جريء", glass: "زجاجي", steps: "درج", neon: "نيون", checklist: "قائمة تحقق", bignum: "الرقم الكبير", blueprint: "مخطط", pills: "كبسولات", columns: "شريط جانبي" },
-  reel: { character: "ريل الشخصية", explainer: "شرح بأسلوب متقن", morning: "ريل الصباح (لقطات حقيقية)", motion: "موشن نيلي (بموسيقى)", "motion-sunset": "موشن غروب (بموسيقى)", "motion-mint": "موشن نعناعي (بموسيقى)", geo: "أشكال هندسية", bold: "جريء", split: "شقّان", card: "بطاقة", terminal: "طرفية", neon: "نيون", paper: "ورقي", mesh: "شبكة ألوان" },
+  reel: { upload: "فيديو من عندي", character: "ريل الشخصية", explainer: "شرح بأسلوب متقن", morning: "ريل الصباح (لقطات حقيقية)", motion: "موشن نيلي (بموسيقى)", "motion-sunset": "موشن غروب (بموسيقى)", "motion-mint": "موشن نعناعي (بموسيقى)", geo: "أشكال هندسية", bold: "جريء", split: "شقّان", card: "بطاقة", terminal: "طرفية", neon: "نيون", paper: "ورقي", mesh: "شبكة ألوان" },
   carousel: { blueprint: "مخطط", editorial: "مجلة", terminal: "طرفية", poster: "ملصق", sticky: "ورقة ملصقة", duo: "لوحان", neon: "نيون", paper: "ورقي", gradient: "تدرج" },
 };
 const HUES = [0, 35, 70, 140, 190, 250, 290, 325];
@@ -118,6 +119,9 @@ function openEdit(id) {
   $("eHead").textContent = "تعديل: " + (im.title || id);
   $("eNote").textContent = p.approved ? "هذا المنشور معتمد: سيُنشر بالنص الجديد في موعده." : "";
   if (im.character) $("eSlides").value = JSON.stringify(im.character, null, 1);
+  const up = im.style === "upload";                        // فيديو المالك: يُعدَّل النص والموعد والمنصات فقط
+  ["eTemplate", "eStyle", "eSlides", "eQuery", "eVP", "ePoints", "eBody"].forEach((i) => ($(i).disabled = up));
+  if (up) $("eNote").textContent += " فيديو من عندك: عدّل العنوان والنصوص والموعد والمنصات. لتغيير الفيديو نفسه احذف المنشور وارفع غيره.";
   say($("eMsg"), "", true); $("editBox").classList.add("on");
 }
 $("eTemplate").onchange = () => fillLook($("eTemplate").value, "", null);
@@ -129,22 +133,24 @@ $("eSave").onclick = async () => {
     try { chNew = JSON.parse($("eSlides").value); } catch (e0) { say(m, "سكربت الشخصية ليس JSON صالحاً: " + e0.message, false); return; }
     const ce = characterError(chNew); if (ce) { say(m, ce, false); return; }
   }
+  const upUrl = old.image && old.image.style === "upload" ? old.image.video_url : "";
   const platforms = {};
   PLATS.forEach((k) => { if ($("ep_" + k).checked && v("et_" + k)) platforms[k] = v("et_" + k); });
-  const tpl = $("eTemplate").value, eSlides = chNew ? [] : tpl === "carousel" ? parseSlides($("eSlides").value) : tpl === "reel" ? parseScenes($("eSlides").value) : [], points = v("ePoints").split("\n").map((x) => x.trim()).filter(Boolean);
-  const multi = (tpl === "carousel" || tpl === "reel") && !chNew, err = (tpl === "carousel" && slidesError(eSlides)) ? slidesError(eSlides) : (tpl === "reel" && scenesError(eSlides)) ? scenesError(eSlides) : (!multi && !v("eTitle")) ? "العنوان مطلوب." : !Object.keys(platforms).length ? "اختر منصة واحدة على الأقل بنص غير فارغ." :
+  const tpl = $("eTemplate").value, eSlides = chNew || upUrl ? [] : tpl === "carousel" ? parseSlides($("eSlides").value) : tpl === "reel" ? parseScenes($("eSlides").value) : [], points = v("ePoints").split("\n").map((x) => x.trim()).filter(Boolean);
+  const multi = (tpl === "carousel" || tpl === "reel") && !chNew && !upUrl, err = (tpl === "carousel" && slidesError(eSlides)) ? slidesError(eSlides) : (tpl === "reel" && !chNew && !upUrl && scenesError(eSlides)) ? scenesError(eSlides) : (!multi && !v("eTitle")) ? "العنوان مطلوب." : !Object.keys(platforms).length ? "اختر منصة واحدة على الأقل بنص غير فارغ." :
     !v("eWhen") ? "اختر الموعد." : (tpl === "infographic" && (points.length < 2 || points.length > 6)) ? "الإنفوجرافك يحتاج من 2 إلى 6 نقاط." :
     (platforms.threads && platforms.threads.length > 500) ? "نص ثريدز أطول من 500 حرف." :
     (platforms.instagram && platforms.instagram.length > 2200) ? "نص إنستغرام أطول من 2200 حرف." :
     (platforms.linkedin && platforms.linkedin.length > 3000) ? "نص لينكدإن أطول من 3000 حرف." :
-    ($("eTopic") && !v("eTopic")) ? "اختر الموضوع." : "";
+    ($("eTopic") && !upUrl && !v("eTopic")) ? "اختر الموضوع." : "";
   if (err) { say(m, err, false); return; }
   const oi = old.image || {};
   const img = { style: $("eStyle").value || undefined, hue: eHue != null && (tpl === "infographic" || tpl === "reel" || tpl === "carousel") ? eHue : undefined, title: multi ? eSlides[0].title : v("eTitle"), body: multi ? "" : v("eBody"), seed: oi.seed != null ? oi.seed : 1 };
   if (chNew) { img.character = chNew; img.style = "character"; }
+  if (upUrl) { img.video_url = upUrl; img.style = "upload"; delete img.hue; }
   if (tpl === "reel") eSlides.forEach((sc, i) => { const o = (oi.scenes || [])[i] || {};
     if (o.video_url && (o.photo_query || "") === (sc.photo_query || "")) { sc.video_url = o.video_url; if (o.thumb) sc.thumb = o.thumb; } });
-  if (tpl === "carousel") img.slides = eSlides; else if (tpl === "reel" && !chNew) { img.scenes = eSlides; if (v("eQuery")) img.photo_query = v("eQuery"); } else if (tpl === "infographic") img.points = points; else { img.photo_query = v("eQuery"); if (v("eVP")) img.visual_prompt = v("eVP"); }
+  if (tpl === "carousel") img.slides = eSlides; else if (upUrl) { /* الفيديو كما هو */ } else if (tpl === "reel" && !chNew) { img.scenes = eSlides; if (v("eQuery")) img.photo_query = v("eQuery"); } else if (tpl === "infographic") img.points = points; else { img.photo_query = v("eQuery"); if (v("eVP")) img.visual_prompt = v("eVP"); }
   let targets;
   try { targets = readTargets("eAcc", Object.keys(platforms)); } catch (e4) { say(m, e4.message, false); return; }
   const nu = { id: editId, approved: old.approved, targets, publish_at: v("eWhen").replace("T", " "), template: tpl,

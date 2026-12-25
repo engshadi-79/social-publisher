@@ -64,6 +64,11 @@ jobs:
             git pull --rebase origin "${GITHUB_REF_NAME}"
             git push
           fi
+      - name: Ensure ffmpeg (poster frame of owner-uploaded videos)
+        run: |
+          if grep -Eq 'style: "?upload' content/queue.yaml && ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
       - name: Build and publish dashboard
         working-directory: src
         env:
@@ -83,4 +88,5 @@ jobs:
           python dashboard.py --vercel
           cd ../vercel-site
           npm install --silent
+          npm run --silent build:blob
           npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"

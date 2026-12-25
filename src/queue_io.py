@@ -63,6 +63,8 @@ def validate(queue: list[dict]) -> list[str]:
         return ["queue.yaml يجب أن يكون قائمة منشورات"]
     seen = set()
     topic_ids = load_topic_ids()
+    # منشور نُشر فعلاً لا يُبطله حذف موضوعه لاحقاً (وإلا أوقف حذفُ موضوع قديم الطابورَ كله)
+    done = {k for k, v in load_state().items() if any(isinstance(x, dict) and x.get("status") == "published" for x in v.values())}
     for i, p in enumerate(queue):
         tag = f"[#{i + 1} {p.get('id', '؟') if isinstance(p, dict) else '؟'}]"
         if not isinstance(p, dict):
@@ -104,8 +106,12 @@ def validate(queue: list[dict]) -> list[str]:
                         errors.append(f"{tag} الشريحة {n}: العنوان أو النص أطول من المسموح")
                     elif len(s_.get("points") or []) > 5:
                         errors.append(f"{tag} الشريحة {n}: أكثر من 5 نقاط")
-        elif p.get("template") == "reel" and str(img.get("style", "") or "").strip() and str(img["style"]).strip().lower() not in REEL_STYLES + ("morning", "character"):
+        elif p.get("template") == "reel" and str(img.get("style", "") or "").strip() and str(img["style"]).strip().lower() not in REEL_STYLES + ("morning", "character", "upload"):
             errors.append(f"{tag} نمط ريل غير معروف: {img['style']} (المتاح: {', '.join(REEL_STYLES)})")
+        elif p.get("template") == "reel" and str(img.get("style") or "") == "upload":
+            vu = str(img.get("video_url") or "")
+            if not (vu.startswith("https://") and len(vu) < 600):
+                errors.append(f"{tag} فيديو مرفوع: image.video_url يجب أن يكون رابط https")
         elif p.get("template") == "reel" and str(img.get("style") or "") == "character":
             import character_reel
             for e in character_reel.validate_script(img.get("character")):
@@ -131,7 +137,8 @@ def validate(queue: list[dict]) -> list[str]:
                 errors.append(f"{tag} نقطة في image.points أطول من 90 حرفاً")
         elif not (img.get("visual_prompt") or img.get("photo_query")):
             errors.append(f"{tag} image.visual_prompt مفقود (سيُستعمل خلفية متدرجة فقط)")
-        if topic_ids and p.get("topic") not in topic_ids:
+        own_video = p.get("template") == "reel" and str(img.get("style") or "") == "upload"   # فيديو المالك: موضوعه حرّ
+        if topic_ids and not own_video and str(pid) not in done and p.get("topic") not in topic_ids:
             # المسودة لا توقف النشر؛ أما المنشور المعتمد خارج القائمة فيُرفض
             note = "" if p.get("approved") is True else " (مسودة)"
             errors.append(f"{tag} الموضوع «{p.get('topic')}» خارج القائمة المسموحة في topics.yaml ({', '.join(sorted(topic_ids))}){note}")

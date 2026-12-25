@@ -77,6 +77,9 @@ def render_poster(renderer, post: dict, out_png: Path, scene: int = 1) -> Path:
     from queue_io import load_brand
     from render import _fonts, post_hue, reel_template
 
+    import uploaded
+    if uploaded.is_uploaded(post):            # فيديو يرفعه المالك: لقطة من الفيديو نفسه
+        return uploaded.render_poster(post, out_png)
     import character_reel
     if character_reel.is_character(post):     # ريل الشخصية: الافتتاحية وأول فقاعة
         return character_reel.render_poster(renderer, post, out_png, scene)
@@ -122,6 +125,9 @@ def render_reel(renderer, post: dict, out_dir: Path, photos: dict[int, Path] | N
     from queue_io import load_brand
     from render import _fonts, post_hue, reel_template
 
+    import uploaded
+    if uploaded.is_uploaded(post):            # فيديو المالك: يُنزَّل ويُحوَّل ولا يُرسم شيء
+        return uploaded.render_reel(post, out_dir)
     if use_preview:
         ready = fetch_preview(post, out_dir)
         if ready:

@@ -633,7 +633,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--purple)}
 <div class="list" id="grid">
 {% for p in posts %}
 <article class="post" data-s="{{ p.group }}" data-tpl="{{ p.template }}" data-topic="{{ p.topic }}" data-q="{{ p.title }}">
-  <div class="imgwrap"><img loading="lazy" src="images/thumb-{{ p.id }}{{ p.tok }}.jpg" {% if p.reel_scenes and p.group == "published" %}data-video="{{ pages_base }}images/{{ p.id }}.mp4" {% endif %}data-full="images/full-{{ p.id }}{{ p.tok }}{% if p.slide_count > 1 %}-s1{% endif %}.jpg"{% if p.slides_json %} data-slides='{{ p.slides_json }}'{% endif %} alt="{{ p.title }}" title="اضغط لعرض الصورة كاملة">{% if p.slide_count > 1 and not p.reel_scenes %}<span class="scount"><svg class="i"><use href="#i-layers"/></svg> {{ p.slide_count }} شرائح</span>{% endif %}{% if p.reel_scenes %}<span class="scount"><svg class="i"><use href="#i-play"/></svg> فيديو · {{ p.reel_scenes }} مشاهد</span>{% endif %}</div>
+  <div class="imgwrap"><img loading="lazy" src="images/thumb-{{ p.id }}{{ p.tok }}.jpg" {% if (p.reel_scenes or p.uploaded) and p.group == "published" %}data-video="{{ pages_base }}images/{{ p.id }}.mp4" {% endif %}data-full="images/full-{{ p.id }}{{ p.tok }}{% if p.slide_count > 1 %}-s1{% endif %}.jpg"{% if p.slides_json %} data-slides='{{ p.slides_json }}'{% endif %} alt="{{ p.title }}" title="اضغط لعرض الصورة كاملة">{% if p.slide_count > 1 and not p.reel_scenes %}<span class="scount"><svg class="i"><use href="#i-layers"/></svg> {{ p.slide_count }} شرائح</span>{% endif %}{% if p.reel_scenes %}<span class="scount"><svg class="i"><use href="#i-play"/></svg> فيديو · {{ p.reel_scenes }} مشاهد</span>{% endif %}</div>
   <div class="body">
     <span class="badge b-{{ p.badge }}">{{ p.badge_txt }}</span>{% if p.morning %}<span class="mchip">☀️ ريل الصباح</span>{% endif %}
     <div class="title">{{ p.title }}</div>
@@ -654,8 +654,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--purple)}
       <button class="del" data-act="del" data-id="{{ p.id }}"><svg class="i"><use href="#i-trash"/></svg> حذف</button>
       {% elif p.group == "failed" %}<button class="act" data-act="retry" data-id="{{ p.id }}"><svg class="i"><use href="#i-repeat"/></svg> إعادة المحاولة</button>
       <button class="del" data-act="del" data-id="{{ p.id }}"><svg class="i"><use href="#i-trash"/></svg> حذف</button>{% endif %}
-      {% if p.vname and p.group != "published" %}<button class="del" data-act="watch" data-id="{{ p.id }}" data-vname="{{ p.vname }}" style="color:#a5b4fc;border-color:rgba(99,102,241,.5)"><svg class="i"><use href="#i-play"/></svg> شاهد الفيديو</button>{% endif %}
-      {% if p.group in ("draft", "upcoming") %}<button class="del" data-act="regen" data-id="{{ p.id }}" style="color:#fbbf24;border-color:rgba(245,158,11,.45)"><svg class="i"><use href="#i-refresh"/></svg> ولّد بديلاً</button>{% endif %}
+      {% if (p.vname or p.uploaded) and p.group != "published" %}<button class="del" data-act="watch" data-id="{{ p.id }}" data-vname="{{ p.vname }}" style="color:#a5b4fc;border-color:rgba(99,102,241,.5)"><svg class="i"><use href="#i-play"/></svg> شاهد الفيديو</button>{% endif %}
+      {% if p.group in ("draft", "upcoming") and not p.uploaded %}<button class="del" data-act="regen" data-id="{{ p.id }}" style="color:#fbbf24;border-color:rgba(245,158,11,.45)"><svg class="i"><use href="#i-refresh"/></svg> ولّد بديلاً</button>{% endif %}
       <button class="del" data-act="repub" data-id="{{ p.id }}" style="color:var(--ink);border-color:var(--line)"><svg class="i"><use href="#i-repeat"/></svg> إعادة نشر</button>
       <span class="actmsg msg"></span>
     </div>
@@ -781,6 +781,33 @@ input:focus,textarea:focus,select:focus{border-color:var(--purple)}
 <section id="postPanel" hidden>
   <div class="pagehead"><div><span class="eyebrow"><i class="pulse"></i>يدوي</span>
     <h1>إضافة منشور أو توليد مسودات</h1><p>أنشئ منشوراً بنفسك، أو اطلب من الذكاء الاصطناعي مسودات لموضوع محدد.</p></div></div>
+  <div class="panel">
+    <h2>🎞️ فيديو من عندي (بلا ذكاء اصطناعي)</h2>
+    <p class="hint">ارفع فيديو صوّرته أنت، واكتب نصّ منشوره بنفسك. يُجدوَل ويُنشر <b>كما هو</b> على المنصات التي تختارها: لا يُولَّد منه شيء ولا يُعدَّل بالذكاء الاصطناعي، ويُحوَّل وقت النشر فقط إلى صيغة تقبلها المنصات (H.264، حتى 1080×1920). يصلك مسودة تشاهدها وتوافق عليها.</p>
+    <div class="msg no" id="vuSetup" hidden style="padding:12px 14px;border:1px solid rgba(239,68,68,.5);border-radius:12px;margin:10px 0">
+      <b>خطوة واحدة (مرة واحدة فقط) قبل أول رفع:</b> ربط مخزن مجاني للفيديو.
+      <ol class="vsteps"><li>افتح <b>vercel.com</b> ← مشروع <b>social-dashboard</b> ← تبويب <b>Storage</b>.</li>
+        <li>اضغط <b>Create Database</b> واختر <b>Blob</b>، ثم الاسم <code>videos</code> ونوع الوصول <b>Public</b>، ثم <b>Connect to Project</b> واختر <b>social-dashboard</b>.</li>
+        <li>أخبر Claude «تم» ليعيد نشر اللوحة، ثم تعمل الصفحة.</li></ol>
+    </div>
+    <label>ملف الفيديو *</label><input id="vuFile" type="file" accept="video/*,.mp4,.mov,.m4v,.webm">
+    <div class="hint" id="vuInfo" dir="auto"></div>
+    <label>عنوان داخلي * <span class="hint">(يظهر في اللوحة فقط، لا في المنشور)</span></label><input id="vuTitle">
+    <label>موعد النشر *</label><input id="vuWhen" type="datetime-local">
+    <label>المنصات</label>
+    <div style="display:flex;flex-wrap:wrap;gap:14px">
+      {% for k,n in [("facebook","فيسبوك"),("instagram","إنستغرام"),("threads","ثريدز"),("linkedin","لينكدإن"),("telegram","تيليجرام")] %}
+      <label style="display:flex;gap:6px;align-items:center;margin:0"><input id="vu_{{ k }}" type="checkbox"{% if k in ("facebook","instagram","threads") %} checked{% endif %} style="width:auto"> {{ n }}</label>
+      {% endfor %}
+    </div>
+    <div id="vuAcc"></div>
+    <label>نص المنشور * <span class="hint">(يُنشر كما تكتبه على كل المنصات المختارة)</span></label>
+    <textarea id="vuText" rows="6" placeholder="اكتب نصّك وهاشتاقاتك كما تريدها"></textarea>
+    <div class="hint" id="vuCount"></div>
+    <button class="act" id="vuGo" type="button">⬆️ ارفع الفيديو وأنشئ المسودة</button>
+    <progress id="vuProg" max="100" value="0" hidden style="width:100%;margin-top:10px"></progress>
+    <div class="msg" id="vuMsg"></div>
+  </div>
   <div class="panel">
     <h2>🎭 ريل بالشخصية (شادي وClaude)</h2>
     <p class="hint">اكتب الموضوع الذي تريده بنفسك، فيكتب Gemini حواراً بين شادي وClaude بلهجة فلسطينية، ويُولَّد الصوت، ويُبنى الفيديو (نحو 10 دقائق). يصلك <b>مسودة</b> تشاهدها وتعدّل سكربتها، ولا يُنشر شيء قبل موافقتك.</p>

@@ -234,6 +234,10 @@ def main() -> int:
                 import video
                 it["vname"] = video.preview_name(post)
             it["morning"] = str((post.get("image") or {}).get("style") or "") == "morning"
+            it["uploaded"] = str((post.get("image") or {}).get("style") or "") == "upload"
+            if it["uploaded"]:
+                it["reel_scenes"] = 0
+                it.pop("vname", None)               # لا معاينة تُبنى: الفيديو الأصلي يُشغَّل مباشرة من رابطه
 
     acc_json = json.dumps([{"id": a.id, "platform": a.platform, "label": a.label, "default": a.default}
                            for a in acc.load_accounts().values()], ensure_ascii=False).replace("</", "<\\/")
@@ -254,6 +258,7 @@ def main() -> int:
         topics_js=((Path(__file__).parent / "dashboard_topics.js").read_text(encoding="utf-8") + "\n" +
                    (Path(__file__).parent / "dashboard_posts.js").read_text(encoding="utf-8") + "\n" +
                    (Path(__file__).parent / "dashboard_extra.js").read_text(encoding="utf-8") + "\n" +
+                   (Path(__file__).parent / "dashboard_video.js").read_text(encoding="utf-8") + "\n" +
                    (Path(__file__).parent / "dashboard_home.js").read_text(encoding="utf-8")).replace("__REPO__", os.environ.get("GITHUB_REPOSITORY", "engshadi-79/social-publisher")),
         gen_log=load_gen_log(), health=load_health(), health_json=json.dumps(load_health() or {}, ensure_ascii=False).replace("</", "<\\/"), settings=load_settings(), settings_json=json.dumps(load_settings(), ensure_ascii=False).replace("</", "<\\/"), proxy=args.vercel, posts_json=posts_json, acc_json=acc_json, scripts=load_scripts(), utm=[(LABELS[p], f"{SITE_URL}?utm_source={p}&utm_medium=social&utm_campaign=bio") for p in ("instagram", "facebook", "threads", "linkedin", "telegram")], pages_base="https://" + os.environ.get("GITHUB_REPOSITORY", "engshadi-79/social-publisher").replace("/", ".github.io/", 1) + "/", insights_json=insights_json,
         topics=load_topics(), repo=os.environ.get("GITHUB_REPOSITORY", "engshadi-79/social-publisher"),
