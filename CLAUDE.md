@@ -206,8 +206,8 @@ Ken Burns move. Text is rendered by Playwright as transparent layers and composi
 not shape Arabic). Topic `morning-greetings` is excluded from the normal topic rotation.
 
 **Owner-uploaded video** (`image.style: upload` + `image.video_url`, no AI anywhere): the dashboard panel «فيديو من عندي»
-(`src/dashboard_video.js`) uploads straight from the browser to Vercel Blob; `vercel-site/api/upload.js` only issues a short-lived
-token (requires the `dash_auth` cookie and a connected Blob store, `BLOB_READ_WRITE_TOKEN`; 501 when missing). At publish time
+(`src/dashboard_video.js`) uploads straight from the browser to Vercel Blob; `vercel-site/api/upload.js` only issues a presigned
+URL valid 2 h (requires the `dash_auth` cookie and the connected public Blob store `videos`: `BLOB_STORE_ID` + the project's OIDC identity, no long-lived token; 501 when missing). At publish time
 `src/uploaded.py` downloads it and transcodes to H.264/AAC (long side ≤1920, ≤90 MB, ≤44 MB when Telegram is a target), then the normal
 reel path takes over. These posts carry no `topic` and are exempt from the topics list. The upload library is bundled by
 `npm run build:blob` into `public/blob-client.js`; never load it from a third-party CDN. Uploaded originals stay in the store until deleted there.
