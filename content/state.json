@@ -1755,5 +1755,31 @@
       "account": "ثريدز — engshadi2011",
       "published_at": "2026-12-26T07:10:11+00:00"
     }
+  },
+  "2026-12-27-vjvwd": {
+    "facebook": {
+      "attempts": 0,
+      "status": "published",
+      "platform_post_id": "1144014225335857",
+      "error": null,
+      "account": "فيسبوك — المهندس شادي",
+      "published_at": "2026-12-27T16:58:27+00:00"
+    },
+    "instagram": {
+      "attempts": 0,
+      "status": "published",
+      "platform_post_id": "18164921932507120",
+      "error": null,
+      "account": "إنستغرام — engshadi2011",
+      "published_at": "2026-12-27T16:59:26+00:00"
+    },
+    "threads": {
+      "attempts": 0,
+      "status": "published",
+      "platform_post_id": "17963283156282983",
+      "error": null,
+      "account": "ثريدز — engshadi2011",
+      "published_at": "2026-12-27T17:00:27+00:00"
+    }
   }
 }
